@@ -1,0 +1,80 @@
+import React, { useRef } from "react";
+import { BannerText } from "./BannerText";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+
+gsap.registerPlugin(useGSAP);
+
+export const BannerLayout = () => {
+  const playRef = useRef(null);
+  const videoSectionRef = useRef(null);
+
+  useGSAP(() => {
+    const handleMouseMove = (e) => {
+      if (!videoSectionRef.current) return;
+      const rect = videoSectionRef.current.getBoundingClientRect();
+      // Check if mouse is inside the video section
+      if (
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      ) {
+        // Show and move the play reel text
+        gsap.to(playRef.current, {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          opacity: 1,
+          pointerEvents: "none",
+          duration: 0.2,
+          ease: "power2.out",
+        });
+      } else {
+        // Hide the play reel text
+        gsap.to(playRef.current, { opacity: 0, duration: 0.2 });
+      }
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    // Hide initially
+    gsap.set(playRef.current, { opacity: 0 });
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, []);
+
+  return (
+    <section className="h-[180vh] text-white">
+      <BannerText />
+
+      <div
+        ref={videoSectionRef}
+        className="fixed z-10 h-full w-full top-0 left-0"
+        style={{ pointerEvents: "auto" }}
+      >
+        <video
+          src="/src/assets/bannerVideo.mp4"
+          className="w-full h-full object-cover"
+        ></video>
+        <p
+          ref={playRef}
+          className="pointer-events-none fixed z-20 text-red-500 capitalize"
+          style={{
+            left: 0,
+            top: 0,
+            transform: "translate(-50%, -50%)",
+            position: "fixed",
+            willChange: "transform, opacity",
+            userSelect: "none",
+            fontSize: "1.5rem",
+            fontWeight: "bold",
+            pointerEvents: "none",
+          }}
+        >
+          play reel
+        </p>
+      </div>
+    </section>
+  );
+};

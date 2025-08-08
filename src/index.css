@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@font-face {
+    font-family: "sui";
+    src: url("../src/assets/fonts/SuisseIntl-Regular.woff2");
+}
+@font-face {
+    font-family: "sui-light";
+    src: url("/src//assets//fonts/SuisseIntl-Light.woff2");
+}
+
+body{
+    font-family: "sui-light";
+}
+
+
